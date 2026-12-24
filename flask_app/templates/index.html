@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gurgaon Real Estate Analytics App</title>
+    <meta
+      name="description"
+      content="Explore Gurgaon real estate trends, predict property prices, and get apartment recommendations based on location, radius, and similarity."
+    />
+    <meta property="og:title" content="Gurgaon Real Estate Analytics App" />
+    <meta
+      property="og:description"
+      content="Explore Gurgaon real estate trends, predict property prices, and get apartment recommendations based on location, radius, and similarity."
+    />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      crossorigin=""
+    />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <!-- Mobile top bar -->
+      <div class="mobile-topbar">
+        <span class="mobile-title">Gurgaon Real Estate</span>
+        <button
+          type="button"
+          id="mobileMenuBtn"
+          class="icon-btn"
+          aria-label="Toggle navigation"
+        >
+          <span id="mobileMenuIcon">&#9776;</span>
+        </button>
+      </div>
+
+      <!-- Mobile overlay -->
+      <div id="sidebarOverlay" class="sidebar-overlay hidden"></div>
+
+      <!-- Sidebar -->
+      <aside id="sidebar" class="sidebar">
+        <div>
+          <div class="sidebar-header">
+            <h2>Navigation</h2>
+          </div>
+
+          <nav class="nav-list">
+            <button type="button" class="nav-item active" data-page="home">
+              <span class="nav-icon" aria-hidden="true">&#8962;</span>
+              <span>Home</span>
+            </button>
+            <button type="button" class="nav-item" data-page="predictor">
+              <span class="nav-icon" aria-hidden="true">&#9635;</span>
+              <span>Price Predictor</span>
+            </button>
+            <button type="button" class="nav-item" data-page="analysis">
+              <span class="nav-icon" aria-hidden="true">&#9636;</span>
+              <span>Analysis App</span>
+            </button>
+            <button type="button" class="nav-item" data-page="recommend">
+              <span class="nav-icon" aria-hidden="true">&#8963;</span>
+              <span>Recommend Appartments</span>
+            </button>
+          </nav>
+
+          <div class="sidebar-banner">Select a demo above.</div>
+        </div>
+
+        <div class="sidebar-footer">Gurgaon Real Estate Analytics App</div>
+      </aside>
+
+      <!-- Main content -->
+      <main class="main-content">
+        <div class="container">
+          <!-- Home Page -->
+          <section id="page-home" class="page active">
+            <div class="home-header">
+              <h1>Welcome to Gurgaon Real Estate Analytics App</h1>
+              <p class="subtitle">
+                Explore Gurgaon property prices, inspect market analytics across sectors, and
+                discover apartment recommendations based on location radius and feature
+                similarity.
+              </p>
+            </div>
+
+            <div class="cards-grid">
+              <button type="button" class="feature-card" data-goto="predictor">
+                <div class="card-icon">&#9635;</div>
+                <h2>Price Predictor</h2>
+                <p>
+                  Enter property details such as sector, bedrooms, area, and furnishing to
+                  estimate the price range in Cr.
+                </p>
+              </button>
+
+              <button type="button" class="feature-card" data-goto="analysis">
+                <div class="card-icon">&#9636;</div>
+                <h2>Analysis App</h2>
+                <p>
+                  View the sector price-per-sqft geomap, features wordcloud, area vs price
+                  scatter, BHK charts, and price distributions.
+                </p>
+              </button>
+
+              <button type="button" class="feature-card" data-goto="recommend">
+                <div class="card-icon">&#8963;</div>
+                <h2>Recommend Appartments</h2>
+                <p>
+                  Search apartments within a chosen radius of any landmark and find the top 5
+                  most similar societies.
+                </p>
+              </button>
+            </div>
+          </section>
+
+          <!-- Price Predictor Page -->
+          <section id="page-predictor" class="page">
+            <div class="narrow">
+              <h1 class="page-title">Enter your inputs</h1>
+              <div id="predictorLoading" class="loading-text">
+                Loading price predictor inputs...
+              </div>
+              <form id="predictorForm" class="form-stack hidden">
+                <div class="form-grid">
+                  <label class="field">
+                    <span>Property Type</span>
+                    <select id="p_property_type"></select>
+                  </label>
+
+                  <label class="field">
+                    <span>Sector</span>
+                    <select id="p_sector"></select>
+                  </label>
+
+                  <label class="field">
+                    <span>Number of Bedroom</span>
+                    <select id="p_bedRoom"></select>
+                  </label>
+
+                  <label class="field">
+                    <span>Number of Bathrooms</span>
+                    <select id="p_bathroom"></select>
+                  </label>
+
+                  <label class="field">
+                    <span>Balconies</span>
+                    <select id="p_balcony"></select>
+                  </label>
+
+                  <label class="field">
+                    <span>Property Age</span>
+                    <select id="p_agePossession"></select>
+                  </label>
+
+                  <label class="field span-2">
+                    <span>Built Up Area (sq. ft.)</span>
+                    <input id="p_built_up_area" type="number" min="1" step="any" value="1500" />
+                  </label>
+
+                  <label class="field">
+                    <span>Servant Room</span>
+                    <select id="p_servant_room"></select>
+                  </label>
+
+                  <label class="field">
+                    <span>Store Room</span>
+                    <select id="p_store_room"></select>
+                  </label>
+
+                  <label class="field">
+                    <span>Furnishing Type</span>
+                    <select id="p_furnishing_type"></select>
+                  </label>
+
+                  <label class="field">
+                    <span>Luxury Category</span>
+                    <select id="p_luxury_category"></select>
+                  </label>
+
+                  <label class="field span-2">
+                    <span>Floor Category</span>
+                    <select id="p_floor_category"></select>
+                  </label>
+                </div>
+
+                <div>
+                  <button type="submit" id="predictBtn" class="btn-secondary">Predict</button>
+                </div>
+              </form>
+
+              <div id="predictorError" class="alert alert-error hidden"></div>
+              <div id="predictorResult" class="alert alert-success hidden">
+                <p id="predictorResultText" class="result-text"></p>
+                <p id="predictorMetricsText" class="metrics-text"></p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Analysis App Page -->
+          <section id="page-analysis" class="page">
+            <h1 class="page-title">Analytics</h1>
+            <div id="analyticsLoading" class="loading-text">
+              Loading analytics charts and geomap...
+            </div>
+            <div id="analyticsError" class="alert alert-error hidden"></div>
+
+            <div id="analyticsContent" class="analysis-stack hidden">
+              <div class="analysis-section">
+                <h2 class="section-title">Sector Price per Sqft Geomap</h2>
+                <div id="sectorMap" class="sector-map"></div>
+                <div class="map-legend">
+                  <span class="legend-heading">Price per Sqft:</span>
+                  <span class="legend-item">
+                    <span class="dot dot-low"></span> Low
+                  </span>
+                  <span class="legend-item">
+                    <span class="dot dot-mid-low"></span> Mid-Low
+                  </span>
+                  <span class="legend-item">
+                    <span class="dot dot-mid-high"></span> Mid-High
+                  </span>
+                  <span class="legend-item">
+                    <span class="dot dot-high"></span> High
+                  </span>
+                  <span class="legend-note">Circle size = avg built-up area</span>
+                </div>
+              </div>
+
+              <div class="analysis-section">
+                <h2 class="section-title">Features Wordcloud</h2>
+                <div id="wordcloudPanel" class="wordcloud-panel"></div>
+              </div>
+
+              <div class="analysis-section">
+                <h2 class="section-title">Area Vs Price</h2>
+                <label class="field max-xs">
+                  <span>Select Property Type</span>
+                  <select id="analysisPropertyType">
+                    <option value="flat">flat</option>
+                    <option value="house">house</option>
+                  </select>
+                </label>
+                <div class="chart-card chart-tall">
+                  <canvas id="scatterChart"></canvas>
+                </div>
+              </div>
+
+              <div class="analysis-section">
+                <h2 class="section-title">BHK Pie Chart</h2>
+                <label class="field max-xs">
+                  <span>Select Sector</span>
+                  <select id="analysisSector"></select>
+                </label>
+                <div class="chart-card chart-med">
+                  <canvas id="pieChart"></canvas>
+                </div>
+              </div>
+
+              <div class="analysis-section">
+                <h2 class="section-title">Side by Side BHK price comparison</h2>
+                <div id="boxPlotContainer" class="chart-card"></div>
+              </div>
+
+              <div class="analysis-section">
+                <h2 class="section-title">Side by Side Distplot for property type</h2>
+                <div class="chart-card chart-med">
+                  <canvas id="distChart"></canvas>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Recommend Appartments Page -->
+          <section id="page-recommend" class="page">
+            <div class="recommend-stack">
+              <div class="recommend-section">
+                <h1 class="page-title">Select Location and Radius</h1>
+                <div class="form-stack">
+                  <label class="field">
+                    <span>Location</span>
+                    <select id="recLocation"></select>
+                  </label>
+                  <label class="field">
+                    <span>Radius in Kms</span>
+                    <input id="recRadius" type="number" min="0" step="0.5" value="5" />
+                  </label>
+                  <div>
+                    <button type="button" id="searchNearbyBtn" class="btn-secondary">
+                      Search
+                    </button>
+                  </div>
+                </div>
+                <div id="nearbyError" class="alert alert-error hidden"></div>
+                <div id="nearbyResultsBox" class="results-box hidden"></div>
+              </div>
+
+              <div class="recommend-section">
+                <h2 class="page-title">Recommend Appartments</h2>
+                <div class="form-stack">
+                  <label class="field">
+                    <span>Select an appartment</span>
+                    <select id="recApartment"></select>
+                  </label>
+                  <div>
+                    <button type="button" id="recommendBtn" class="btn-secondary">
+                      Recommend
+                    </button>
+                  </div>
+                </div>
+                <div id="recError" class="alert alert-error hidden"></div>
+                <div id="recTableWrap" class="table-wrap hidden">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>#</th>
+                        <th>PropertyName</th>
+                        <th>SimilarityScore</th>
+                      </tr>
+                    </thead>
+                    <tbody id="recTableBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      crossorigin=""
+    ></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  </body>
+</html>

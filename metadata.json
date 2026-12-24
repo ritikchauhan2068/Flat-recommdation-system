@@ -1,0 +1,5 @@
+{
+  "name": "Gurgaon Real Estate Analytics App",
+  "description": "Explore Gurgaon real estate trends, predict property prices, and get apartment recommendations based on location, radius, and similarity.",
+  "requestFramePermissions": []
+}
